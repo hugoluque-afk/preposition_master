@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjective + Preposition Combinations - B1 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, .poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Custom UI Animations */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translate(-50%, 20px) scale(0.8); }
+            20% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); }
+            80% { opacity: 1; transform: translate(-50%, -20px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -40px) scale(0.9); }
+        }
+        .feedback-toast {
+            position: absolute;
+            left: 50%;
+            top: 40%;
+            transform: translate(-50%, 0);
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0;
+        }
+        .feedback-toast.show-correct {
+            animation: floatUpFade 1.8s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .shake-wrong {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Option Button Hover Effects */
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        
+        /* Dynamic Background */
+        .bg-animated {
+            background-size: 200% 200%;
+            animation: gradientMove 15s ease infinite;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 bg-animated flex items-center justify-center p-4 sm:p-8 text-gray-800">
+
+    <div class="w-full max-w-4xl bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden relative min-h-[500px] flex flex-col">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="p-8 sm:p-12 text-center flex flex-col items-center justify-center flex-grow animate-pop-in">
+            <div class="w-24 h-24 bg-gradient-to-br from-purple-500 to-indigo-600 text-white rounded-full flex items-center justify-center mb-6 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 mb-4">
+                Maestro de Preposiciones
+            </h1>
+            <p class="text-lg text-gray-600 mb-8 max-w-lg mx-auto">
+                Pon a prueba tu nivel de inglés (B1) con 100 combinaciones clave de <strong>Adjetivo + Preposición</strong>. Aprende divirtiéndote y mejora tu fluidez.
+            </p>
+            <button onclick="startQuiz()" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white poppins text-xl font-bold rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                ¡Comenzar Reto!
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden flex-col flex-grow relative p-6 sm:p-10">
+            <!-- Header: Progress & Score -->
+            <div class="flex justify-between items-end mb-4">
+                <div>
+                    <p class="text-sm text-gray-500 font-semibold uppercase tracking-wider mb-1">Progreso</p>
+                    <p class="poppins text-xl font-bold text-indigo-700"><span id="current-q-num">1</span> <span class="text-gray-400 text-sm">/ 100</span></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500 font-semibold uppercase tracking-wider mb-1">Puntuación</p>
+                    <p class="poppins text-xl font-bold text-pink-600" id="score-display">0</p>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-10 shadow-inner">
+                <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="flex-grow flex flex-col justify-center animate-pop-in" id="question-container">
+                <h2 id="question-text" class="text-2xl sm:text-3xl lg:text-4xl font-medium text-center text-gray-800 leading-tight mb-12">
+                    <!-- Question will be inserted here -->
+                </h2>
+
+                <!-- Options Grid -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto w-full">
+                    <!-- Buttons generated by JS -->
+                </div>
+            </div>
+            
+            <!-- Motivational Toast -->
+            <div id="feedback-toast" class="feedback-toast flex items-center justify-center">
+                <div id="feedback-message" class="px-6 py-3 rounded-full shadow-2xl poppins text-2xl font-bold text-white bg-gradient-to-r from-green-400 to-emerald-600">
+                    ¡Excelente!
+                </div>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden p-8 sm:p-12 text-center flex-col items-center justify-center flex-grow animate-pop-in">
+            <div class="w-32 h-32 mb-6 mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full drop-shadow-xl">
+                    <path fill="#FFD700" d="M256 0c-17.7 0-32 14.3-32 32V64c0 17.7 14.3 32 32 32s32-14.3 32-32V32c0-17.7-14.3-32-32-32zM122.5 122.5c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l22.6 22.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L122.5 122.5zM389.5 122.5l-22.6 22.6c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l22.6-22.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0zM64 256c0-17.7-14.3-32-32-32s-32 14.3-32 32s14.3 32 32 32h22.6c17.7 0 32-14.3 32-32zM448 256h22.6c17.7 0 32-14.3 32-32s-14.3-32-32-32H448c-17.7 0-32 14.3-32 32s14.3 32 32 32zM122.5 389.5l22.6-22.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-22.6 22.6c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0zM389.5 389.5c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3l-22.6 22.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l22.6-22.6zM256 416c17.7 0 32 14.3 32 32v22.6c0 17.7-14.3 32-32 32s-32-14.3-32-32V448c0-17.7 14.3-32 32-32zM192 256a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"/>
+                </svg>
+            </div>
+            <h2 class="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-2">
+                ¡Reto Completado!
+            </h2>
+            <p class="text-xl text-gray-600 mb-6 font-medium">Aquí están tus resultados:</p>
+            
+            <div class="bg-gray-100 rounded-3xl p-6 sm:px-12 mb-8 inline-block shadow-inner">
+                <p class="text-6xl font-black text-indigo-600"><span id="final-score">0</span><span class="text-3xl text-gray-400">/100</span></p>
+                <p class="text-lg text-gray-500 font-semibold mt-2" id="final-message">¡Asombroso trabajo!</p>
+            </div>
+            
+            <button onclick="restartQuiz()" class="px-8 py-4 bg-gradient-to-r from-pink-500 to-orange-400 text-white poppins text-xl font-bold rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data Configuration: Exactly 100 questions covering requested B1 combinations and more.
+        const allPrepositions = ['of', 'for', 'to', 'with', 'in', 'about', 'at', 'on', 'from', 'by'];
+        
+        const masterQuestions = [
+            // --- OF --- (capable, afraid, fond, aware, tired, proud + others)
+            { text: "She is highly <strong>capable</strong> ___ solving complex problems.", ans: "of" },
+            { text: "Are you <strong>afraid</strong> ___ the dark?", ans: "of" },
+            { text: "He is very <strong>fond</strong> ___ his grandmother.", ans: "of" },
+            { text: "I wasn't <strong>aware</strong> ___ the new company policy.", ans: "of" },
+            { text: "I am so <strong>tired</strong> ___ working late every single day.", ans: "of" },
+            { text: "They are extremely <strong>proud</strong> ___ their daughter's achievements.", ans: "of" },
+            { text: "Why are you always so <strong>jealous</strong> ___ her success?", ans: "of" },
+            { text: "He felt deeply <strong>ashamed</strong> ___ his terrible behavior.", ans: "of" },
+            { text: "My little sister is <strong>scared</strong> ___ big spiders.", ans: "of" },
+            { text: "The attic was <strong>full</strong> ___ old dusty furniture.", ans: "of" },
+            { text: "Hurry up, we are running <strong>short</strong> ___ time.", ans: "of" },
+            { text: "It is <strong>typical</strong> ___ him to arrive exactly at the last minute.", ans: "of" },
+            { text: "Are you absolutely <strong>sure</strong> ___ your final decision?", ans: "of" },
+            { text: "I am not <strong>certain</strong> ___ the exact time of the meeting.", ans: "of" },
+            { text: "She is completely <strong>independent</strong> ___ her parents now.", ans: "of" },
+            { text: "He was <strong>envious</strong> ___ his friend's shiny new car.", ans: "of" },
+            { text: "The children were <strong>terrified</strong> ___ the loud thunderstorm.", ans: "of" },
+            
+            // --- FOR --- (notorious, eager, famous, responsible, prepared + others)
+            { text: "The city is <strong>notorious</strong> ___ its terrible rush-hour traffic.", ans: "for" },
+            { text: "The students are <strong>eager</strong> ___ the summer holidays to begin.", ans: "for" },
+            { text: "Paris is <strong>famous</strong> ___ the beautiful Eiffel Tower.", ans: "for" },
+            { text: "Who is <strong>responsible</strong> ___ organizing the charity event?", ans: "for" },
+            { text: "We are fully <strong>prepared</strong> ___ any medical emergencies.", ans: "for" },
+            { text: "Are you completely <strong>ready</strong> ___ your driving test?", ans: "for" },
+            { text: "This terrifying movie is not <strong>suitable</strong> ___ young children.", ans: "for" },
+            { text: "He is well <strong>known</strong> ___ his incredible charitable work.", ans: "for" },
+            { text: "You are <strong>eligible</strong> ___ a free flight upgrade.", ans: "for" },
+            { text: "I am deeply <strong>grateful</strong> ___ your unconditional help.", ans: "for" },
+            { text: "We are <strong>thankful</strong> ___ the lovely wedding gift.", ans: "for" },
+            { text: "I feel really <strong>sorry</strong> ___ him after the tragic accident.", ans: "for" },
+            { text: "Eating too much refined sugar is <strong>bad</strong> ___ your health.", ans: "for" },
+            { text: "Daily exercise is incredibly <strong>good</strong> ___ your heart.", ans: "for" },
+            { text: "He is highly <strong>respected</strong> ___ his groundbreaking research.", ans: "for" },
+            { text: "She seems completely <strong>destined</strong> ___ absolute greatness.", ans: "for" },
+            { text: "I am perfectly <strong>qualified</strong> ___ this engineering position.", ans: "for" },
+            
+            // --- TO --- (immune, accustomed, opposed, sensitive, similar + others)
+            { text: "He is completely <strong>immune</strong> ___ that contagious disease.", ans: "to" },
+            { text: "I am not <strong>accustomed</strong> ___ waking up at 5 AM.", ans: "to" },
+            { text: "They are strongly <strong>opposed</strong> ___ the new environmental laws.", ans: "to" },
+            { text: "My front teeth are highly <strong>sensitive</strong> ___ cold drinks.", ans: "to" },
+            { text: "Your leather jacket is very <strong>similar</strong> ___ mine.", ans: "to" },
+            { text: "She has been <strong>married</strong> ___ him for over ten years.", ans: "to" },
+            { text: "Many young teenagers are <strong>addicted</strong> ___ their smartphones.", ans: "to" },
+            { text: "It is always important to be <strong>kind</strong> ___ stray animals.", ans: "to" },
+            { text: "He is consistently <strong>polite</strong> ___ all his customers.", ans: "to" },
+            { text: "There is no excuse for being <strong>rude</strong> ___ the poor waiter.", ans: "to" },
+            { text: "She is deeply <strong>dedicated</strong> ___ her university studies.", ans: "to" },
+            { text: "He is unconditionally <strong>devoted</strong> ___ his lovely family.", ans: "to" },
+            { text: "I have become very <strong>attached</strong> ___ this old comfortable car.", ans: "to" },
+            { text: "I can't eat peanuts; I am severely <strong>allergic</strong> ___ them.", ans: "to" },
+            { text: "Are you in any way <strong>related</strong> ___ the general manager?", ans: "to" },
+            { text: "The local people are very <strong>friendly</strong> ___ visiting tourists.", ans: "to" },
+            { text: "This specific topic is highly <strong>relevant</strong> ___ our current project.", ans: "to" },
+            
+            // --- WITH --- (satisfied, associated, bored, pleased, obsessed + others)
+            { text: "Are you fully <strong>satisfied</strong> ___ your final test results?", ans: "with" },
+            { text: "There are many health risks <strong>associated</strong> ___ heavy smoking.", ans: "with" },
+            { text: "I am completely <strong>bored</strong> ___ this repetitive video game.", ans: "with" },
+            { text: "She was very <strong>pleased</strong> ___ her surprise birthday present.", ans: "with" },
+            { text: "He is totally <strong>obsessed</strong> ___ collecting vintage stamps.", ans: "with" },
+            { text: "The strict teacher was <strong>angry</strong> ___ the noisy students.", ans: "with" },
+            { text: "I am slightly <strong>annoyed</strong> ___ his constant unnecessary interruptions.", ans: "with" },
+            { text: "Are you <strong>familiar</strong> ___ this complex software program?", ans: "with" },
+            { text: "The new pop singer is very <strong>popular</strong> ___ teenagers.", ans: "with" },
+            { text: "The shopping mall was <strong>crowded</strong> ___ weekend shoppers.", ans: "with" },
+            { text: "I was deeply <strong>disappointed</strong> ___ the poor service at the hotel.", ans: "with" },
+            { text: "He is always <strong>busy</strong> ___ his challenging school projects.", ans: "with" },
+            { text: "I feel very <strong>comfortable</strong> ___ my new friendly colleagues.", ans: "with" },
+            { text: "She is perfectly <strong>content</strong> ___ her quiet and simple life.", ans: "with" },
+            { text: "We were absolutely <strong>delighted</strong> ___ the excellent news.", ans: "with" },
+            { text: "Please be very <strong>gentle</strong> ___ the fragile wine glass.", ans: "with" },
+            { text: "You need to be completely <strong>patient</strong> ___ young beginners.", ans: "with" },
+            
+            // --- IN --- (interested, involved, successful, experienced + others)
+            { text: "I am very <strong>interested</strong> ___ learning traditional Japanese.", ans: "in" },
+            { text: "She is deeply <strong>involved</strong> ___ the local community theater.", ans: "in" },
+            { text: "He was highly <strong>successful</strong> ___ his new business venture.", ans: "in" },
+            { text: "We need someone very <strong>experienced</strong> ___ digital graphic design.", ans: "in" },
+            { text: "She is completely <strong>fluent</strong> ___ three different European languages.", ans: "in" },
+            { text: "I am deeply <strong>disappointed</strong> ___ the final quarterly results.", ans: "in" },
+            { text: "He is highly <strong>skilled</strong> ___ advanced computer programming.", ans: "in" },
+            { text: "They are actively <strong>engaged</strong> ___ local government politics.", ans: "in" },
+            { text: "Carbon is <strong>present</strong> ___ all known living organisms.", ans: "in" },
+            { text: "She remains very <strong>active</strong> ___ various outdoor sports clubs.", ans: "in" },
+            { text: "Fresh oranges are naturally <strong>rich</strong> ___ Vitamin C.", ans: "in" },
+            { text: "His daily diet is severely <strong>lacking</strong> ___ essential body nutrients.", ans: "in" },
+            { text: "She is extremely <strong>talented</strong> ___ playing the classical piano.", ans: "in" },
+            { text: "I am fully <strong>confident</strong> ___ my ability to win the race.", ans: "in" },
+            { text: "He is very <strong>efficient</strong> ___ organizing large public events.", ans: "in" },
+            { text: "The desert country is <strong>deficient</strong> ___ vital natural resources.", ans: "in" },
+            
+            // --- ABOUT --- (excited, worried, crazy, nervous, enthusiastic + others)
+            { text: "We are so <strong>excited</strong> ___ our upcoming family trip to Italy!", ans: "about" },
+            { text: "My dear mother is always <strong>worried</strong> ___ my personal safety.", ans: "about" },
+            { text: "He is absolutely <strong>crazy</strong> ___ professional football.", ans: "about" },
+            { text: "I am feeling very <strong>nervous</strong> ___ my job interview tomorrow.", ans: "about" },
+            { text: "The kids are highly <strong>enthusiastic</strong> ___ the new summer playground.", ans: "about" },
+            { text: "She is still quite <strong>angry</strong> ___ what happened at work yesterday.", ans: "about" },
+            { text: "I am really <strong>annoyed</strong> ___ the constant loud noise from the street.", ans: "about" },
+            { text: "Are you genuinely <strong>happy</strong> ___ your brand new apartment?", ans: "about" },
+            { text: "I am very <strong>sad</strong> ___ the tragic loss of your lovely pet.", ans: "about" },
+            { text: "He was deeply <strong>sorry</strong> ___ the terrible misunderstanding.", ans: "about" },
+            { text: "She got very <strong>upset</strong> ___ the sudden and terrible news.", ans: "about" },
+            { text: "He is very <strong>passionate</strong> ___ global environmental conservation.", ans: "about" },
+            { text: "Are you absolutely <strong>serious</strong> ___ quitting your steady job?", ans: "about" },
+            { text: "I am highly <strong>optimistic</strong> ___ the future of this amazing company.", ans: "about" },
+            { text: "She is quite <strong>pessimistic</strong> ___ the current state of the economy.", ans: "about" },
+            { text: "I am somewhat <strong>doubtful</strong> ___ his overall ability to properly lead.", ans: "about" }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswering = false;
+
+        const motivationalWords = [
+            "¡Excelente!", "¡Sigue así!", "¡Estupendo!", 
+            "¡Maravilloso!", "¡Impresionante!", "¡Genial!", 
+            "¡Buen trabajo!", "¡Perfecto!", "¡Brillante!", 
+            "¡Fabuloso!", "¡Qué inteligente!", "¡Estás en racha!"
+        ];
+
+        function startQuiz() {
+            // Shuffle questions to make it dynamic
+            currentQuestions = [...masterQuestions].sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            score = 0;
+            
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.add('flex');
+            
+            updateProgress();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswering = false;
+            const q = currentQuestions[currentIndex];
+            const qTextEl = document.getElementById('question-text');
+            const optionsGrid = document.getElementById('options-grid');
+            
+            // Render text with ____
+            qTextEl.innerHTML = q.text.replace('___', '<span class="inline-block w-16 border-b-4 border-indigo-300 text-transparent transition-all duration-300" id="blank-space">___</span>');
+            
+            // Remove old animation class to re-trigger
+            qTextEl.parentElement.classList.remove('animate-pop-in');
+            void qTextEl.parentElement.offsetWidth; // trigger reflow
+            qTextEl.parentElement.classList.add('animate-pop-in');
+
+            // Generate options (1 correct, 3 distractors)
+            let distractors = allPrepositions.filter(p => p !== q.ans);
+            distractors = distractors.sort(() => Math.random() - 0.5).slice(0, 3);
+            let options = [q.ans, ...distractors].sort(() => Math.random() - 0.5);
+
+            optionsGrid.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full bg-white border-2 border-indigo-100 hover:border-indigo-500 hover:bg-indigo-50 text-indigo-900 font-bold py-4 px-6 rounded-2xl shadow-sm text-lg poppins focus:outline-none';
+                btn.innerText = opt.toUpperCase();
+                btn.onclick = () => checkAnswer(opt, btn, q.ans);
+                optionsGrid.appendChild(btn);
+            });
+            
+            document.getElementById('current-q-num').innerText = currentIndex + 1;
+        }
+
+        function checkAnswer(selected, btnElement, correct) {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const blankSpace = document.getElementById('blank-space');
+            
+            // Disable all buttons
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                // Correct Answer
+                score++;
+                btnElement.classList.remove('border-indigo-100', 'hover:border-indigo-500', 'hover:bg-indigo-50', 'text-indigo-900');
+                btnElement.classList.add('bg-green-500', 'border-green-500', 'text-white', 'transform', 'scale-105', 'shadow-lg');
+                
+                blankSpace.innerText = correct.toUpperCase();
+                blankSpace.className = "text-green-500 font-bold px-2";
+                
+                document.getElementById('score-display').innerText = score;
+                showPositiveFeedback();
+                
+                setTimeout(() => { nextQuestion(); }, 1200);
+            } else {
+                // Wrong Answer
+                btnElement.classList.remove('border-indigo-100', 'hover:border-indigo-500', 'hover:bg-indigo-50', 'text-indigo-900');
+                btnElement.classList.add('bg-red-500', 'border-red-500', 'text-white', 'shake-wrong');
+                
+                blankSpace.innerText = selected.toUpperCase();
+                blankSpace.className = "text-red-500 font-bold px-2 line-through opacity-70";
+                
+                // Highlight correct answer
+                buttons.forEach(b => {
+                    if (b.innerText.toLowerCase() === correct.toLowerCase()) {
+                        b.classList.remove('border-indigo-100', 'text-indigo-900');
+                        b.classList.add('bg-green-100', 'border-green-400', 'text-green-800');
+                    }
+                });
+
+                setTimeout(() => { nextQuestion(); }, 1800);
+            }
+        }
+
+        function showPositiveFeedback() {
+            const toast = document.getElementById('feedback-toast');
+            const msg = document.getElementById('feedback-message');
+            
+            // Random phrase
+            msg.innerText = motivationalWords[Math.floor(Math.random() * motivationalWords.length)];
+            
+            // Reset animation
+            toast.classList.remove('show-correct');
+            void toast.offsetWidth;
+            toast.classList.add('show-correct');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            updateProgress();
+            
+            if (currentIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function updateProgress() {
+            const progressPercent = (currentIndex / masterQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('flex');
+            
+            const endScreen = document.getElementById('end-screen');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('flex');
+            
+            document.getElementById('final-score').innerText = score;
+            
+            const msgEl = document.getElementById('final-message');
+            if (score >= 90) msgEl.innerText = "¡Nivel Experto (B1+)! Eres un genio.";
+            else if (score >= 70) msgEl.innerText = "¡Gran trabajo! Tienes un buen dominio.";
+            else if (score >= 50) msgEl.innerText = "¡Bien hecho! Pero sigue practicando.";
+            else msgEl.innerText = "No te rindas. ¡Inténtalo de nuevo!";
+
+            if (score >= 50) throwConfetti();
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Custom Lightweight Confetti
+        function throwConfetti() {
+            const colors = ['#f43f5e', '#a855f7', '#6366f1', '#10b981', '#f59e0b', '#3b82f6'];
+            const confettiCount = 120;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                let confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = (Math.random() * 8 + 6) + 'px';
+                confetti.style.height = (Math.random() * 12 + 6) + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = (Math.random() * 100) + 'vw';
+                confetti.style.top = '-20px';
+                confetti.style.zIndex = '9999';
+                confetti.style.opacity = Math.random() + 0.5;
+                
+                // Random shapes
+                if (Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                
+                document.body.appendChild(confetti);
+
+                let angle = Math.random() * Math.PI * 2;
+                let velocity = 3 + Math.random() * 4;
+                let x = Math.cos(angle) * velocity;
+                let y = Math.random() * 5 + 3;
+                let rot = Math.random() * 360;
+                let rotSpeed = Math.random() * 15 - 7.5;
+                let gravity = 0.15;
+
+                function animate() {
+                    y += gravity;
+                    let top = parseFloat(confetti.style.top) + y;
+                    let left = parseFloat(confetti.style.left) + x;
+                    rot += rotSpeed;
+
+                    confetti.style.top = top + 'px';
+                    confetti.style.left = left + 'px';
+                    confetti.style.transform = `rotate(${rot}deg)`;
+
+                    if (top < window.innerHeight) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        confetti.remove();
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+        }
+    </script>
+</body>
+</html>
